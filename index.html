@@ -353,13 +353,11 @@ const bdg=(g,n,d)=>D.bud[g+'.'+n]??d;
 /* งบ Utilities ของรอบ M: ใช้จริง (>0) = จ่ายแล้ว → อยู่ใน Left ของ Simulate · ยังไม่จ่าย (ว่าง/0) = งบคงเหลือ → หักตอนท้ายรอบ */
 const UTI=()=>(G.find(a=>a[0]=='Utilities')||[,[]])[1];
 const uAct=M=>UTI().reduce((t,[n])=>t+(+mo(M).exp['Utilities.'+n]||0),0);
-const uRem=M=>UTI().reduce((t,[n,d])=>{const ac=+mo(M).exp['Utilities.'+n]||0;return t+(ac>0?0:(+bdg('Utilities',n,d)||0))},0);
-/* ทุกวันที่ 25 (เริ่มรอบใหม่): คัดลอกค่า งบ Utilities (แก้ได้) ไปใส่ช่อง ใช้จริง ของรอบนั้น เฉพาะช่องที่ยังว่าง
-   ครั้งแรกที่เปิดหลังติดตั้งจะตั้งจุดเริ่ม (ucl) เฉยๆ ไม่คัดลอกรอบปัจจุบัน */
+const uRem=M=>UTI().reduce((t,[n,d])=>t+(+bdg('Utilities',n,d)||0),0)-uAct(M);
+/* ทุกวันที่ 25 (เริ่มรอบใหม่) และตอนเปิดครั้งแรก: คัดลอกค่า งบ Utilities (แก้ได้) ไปใส่ช่อง ใช้จริง ของรอบปัจจุบัน ทุกช่อง เฉพาะช่องที่ยังว่าง (ไม่ทับค่าที่กรอกไว้แล้ว) */
 function ensureUtil(){
   const P=pOf(new Date());
-  if(!D.ucl){W(['ucl'],P);return}
-  if(D.ucl>=P)return;
+  if(D.ucl===P)return;
   UTI().forEach(([n,d])=>{const k='Utilities.'+n,bu=+bdg('Utilities',n,d)||0;if(bu>0&&!(+mo(P).exp[k]>0))W(['m',P,'exp',k],bu)});
   W(['ucl'],P);
 }
